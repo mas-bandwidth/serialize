@@ -8,7 +8,7 @@ These are the releases that carry format version 2.0:
 
 | runtime | language | release |
 |---|---|---|
-| [serialize](https://github.com/mas-bandwidth/serialize) | C++ | `v2.1.7` |
+| [serialize](https://github.com/mas-bandwidth/serialize) | C++ | `v2.2.0` |
 | [serialize.c](https://github.com/mas-bandwidth/serialize.c) | C | `v2.1.2` |
 | [serialize.cs](https://github.com/mas-bandwidth/serialize.cs) | C# | `v2.1.1` |
 | [serialize.go](https://github.com/mas-bandwidth/serialize.go) | Go | `v2.1.1` |
@@ -28,6 +28,9 @@ The C++ implementation is the reference, and it carries 2.0 first. Every port
 in the family re-vendors this standard and corpus and joins this table with a
 release of its own; until it does, it carries format version 1.1, below, and a
 1.1 endpoint and a 2.0 endpoint do not interoperate.
+
+serialize `v2.2.0` added `SERIALIZE_NO_FLOAT` (opt-out, default unchanged); wire
+bytes unchanged, so it carries format version 2.0 like `v2.1.7` before it.
 
 ## What the pin is
 
