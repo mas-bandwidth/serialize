@@ -35,9 +35,9 @@
 /** @file */
 
 #define SERIALIZE_VERSION_MAJOR 2
-#define SERIALIZE_VERSION_MINOR 1
-#define SERIALIZE_VERSION_PATCH 7
-#define SERIALIZE_VERSION "2.1.7"
+#define SERIALIZE_VERSION_MINOR 2
+#define SERIALIZE_VERSION_PATCH 0
+#define SERIALIZE_VERSION "2.2.0"
 
 // Define SERIALIZE_NO_FLOAT=1 consistently across translation units to omit
 // floating-point codecs. Zero and the default retain the complete API.
