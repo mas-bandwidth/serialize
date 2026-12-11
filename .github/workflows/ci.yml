@@ -10,6 +10,23 @@ on:
   workflow_dispatch:
 
 jobs:
+  float-free:
+    name: default header and v2.1.7 wire comparison (${{ matrix.compiler }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [clang++, g++]
+    env:
+      CXX: ${{ matrix.compiler }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7
+        with:
+          fetch-depth: 0
+      - run: python3 tools/floatfree/scan.py --self-test
+      - run: python3 tools/floatfree/scan.py
+      - run: python3 tools/floatfree/wire.py
+
   build-and-test:
     name: ${{ matrix.os }} / ${{ matrix.build_type }}
     runs-on: ${{ matrix.os }}

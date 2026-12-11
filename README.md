@@ -15,7 +15,8 @@ It has the following features:
 * Serialize a bool with only one bit
 * Serialize any integer value from [1,64] bits writing only that number of bits to the buffer
 * Serialize signed integer values with [min,max] writing only the required bits to the buffer, down to zero bits when min == max
-* Serialize finite floats and doubles bit exact, compressed floats, UTF-8 strings, byte arrays, and integers relative to another integer
+* Serialize UTF-8 strings, byte arrays, and integers relative to another integer
+* Serialize bit-exact finite floats and doubles and compressed floats
 * Every value has exactly one encoding: readers refuse anything a correct writer cannot produce, with the reason, and `serialize_end` refuses trailing data
 * Serialize fixed point values with a compile time Q format and [min,max] bounds in whole units, writing only the required bits — round trips are exact, unlike compressed floats. Wide formats like Q112.16 work on every platform
 * Serialize 128 bit unsigned integers on every platform: native __int128 where the compiler has it, an emulated signed/unsigned pair where it doesn't, byte-identical on the wire
@@ -67,9 +68,13 @@ uint32_t f = reader.ReadBits( 16 );
 uint32_t g = reader.ReadBits( 32 );
 ```
 
-Or you can write serialize methods for your types:
+The default header provides the same API as 2.1.7. Projects that need a floating-point-free build can define `SERIALIZE_NO_FLOAT=1` consistently across translation units before the first include of `serialize.h`. This omits the float, double and compressed float codecs, including precomputed quantization. Leaving the macro undefined or setting it to `0` enables the full API. A packet that contains floats needs those codecs at both ends.
+
+Here is a type that uses the floating-point codecs.
 
 ```c++
+#include <serialize.h>
+
 struct Vector
 {
     float x,y,z;
@@ -166,7 +171,7 @@ Packets come off the network, so the read path validates in release builds and d
 
 `serialize_int_relative` carries one more rule worth stating on its own. It encodes a strictly increasing sequence over the domain `0` to `2^31 - 1`, and there are no wrap semantics: a caller with a wrapping counter unwraps it before serializing. Both the previous and the current value lie in that domain. The previous value is your own state and never arrives off the wire, so one outside the domain — negative, or `2^31` and above — is caller error, and debug builds assert it. The current value does arrive off the wire: every tier reconstructs it in a width that cannot wrap, then checks it against the domain and against the previous value, and refuses the read unless it lies in the domain and is strictly greater. The absolute tier carrying a difference a smaller tier would have taken is refused as non-canonical.
 
-The wire format itself is specified in [STANDARD.md](STANDARD.md), and the vectors every implementation in the family must agree on live in [conformance/](conformance). The test suite runs all of them.
+The wire format itself is specified in [STANDARD.md](STANDARD.md), and the vectors every implementation in the family must agree on live in [conformance/](conformance). The default test suite runs all of them.
 
 serialize is the reference implementation of that format, and the family ports it to C, C#, Dart, Elixir, Go, Java, JavaScript, Rust, Lua, Luau, Squirrel, Goose, Lobster and moo. Two endpoints interoperate when they run releases carrying the same format version, and [COMPATIBILITY.md](COMPATIBILITY.md) lists the release of each implementation that carries the current one.
 

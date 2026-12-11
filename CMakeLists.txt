@@ -102,6 +102,11 @@ if(SERIALIZE_BUILD_TESTS)
     target_compile_definitions(serialize_test PRIVATE SERIALIZE_ENABLE_TESTS=1)
     set_target_properties(serialize_test PROPERTIES OUTPUT_NAME test)
 
+    # Exercise the embedded suite as an integer-only consumer as well.
+    add_executable(serialize_test_no_float test.cpp serialize.h)
+    target_compile_definitions(serialize_test_no_float PRIVATE SERIALIZE_ENABLE_TESTS=1 SERIALIZE_NO_FLOAT=1)
+    set_target_properties(serialize_test_no_float PROPERTIES OUTPUT_NAME test-no-float)
+
     add_executable(example example.cpp serialize.h)
 
     # The shared conformance corpus, run through this library's reader. The vector files are named
@@ -132,7 +137,7 @@ if(SERIALIZE_BUILD_TESTS)
     add_executable(serialize_utf utf.cpp serialize.h serialize_utf.h)
     set_target_properties(serialize_utf PROPERTIES OUTPUT_NAME utf)
 
-    foreach(target serialize_test example serialize_conformance serialize_asserts serialize_utf serialize_edge)
+    foreach(target serialize_test serialize_test_no_float example serialize_conformance serialize_asserts serialize_utf serialize_edge)
         target_link_libraries(${target} PRIVATE serialize)
         target_compile_options(${target} PRIVATE ${SERIALIZE_DEV_FLAGS})
         target_compile_definitions(${target} PRIVATE
@@ -143,6 +148,7 @@ if(SERIALIZE_BUILD_TESTS)
 
     enable_testing()
     add_test(NAME test COMMAND serialize_test)
+    add_test(NAME test-no-float COMMAND serialize_test_no_float)
     add_test(NAME conformance COMMAND serialize_conformance ${SERIALIZE_CONFORMANCE_VECTORS})
 
     # NEGATIVE CONTROLS. The corpus is the conformance instrument, and an instrument nobody has

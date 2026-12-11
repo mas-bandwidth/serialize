@@ -21,6 +21,31 @@ Or run the binaries directly:
 
 On Windows the binaries are under `build\bin\Release`, and you can open the generated `build\serialize.sln` in Visual Studio if you prefer to work there.
 
+## Choosing the floating-point codecs
+
+The default header provides the same API as 2.1.7. To omit floating-point codecs from a
+CMake target, add `target_compile_definitions(my_target PRIVATE SERIALIZE_NO_FLOAT=1)`.
+Use `PUBLIC` when consumers also compile headers that include `serialize.h`. Keep the
+setting consistent across the program. Leaving `SERIALIZE_NO_FLOAT` undefined or
+setting it to `0` enables the full API.
+
+Define `SERIALIZE_ENABLE_TESTS=1` to enable the embedded suite. With
+`SERIALIZE_NO_FLOAT=1`, the suite automatically skips floating-point tests and still
+checks the original golden packet bytes by treating its three floating-point fields
+as opaque bits. CTest runs both `test` with the default header and `test-no-float`
+with the floating-point codecs disabled.
+
+With GCC or Clang, Python 3 and a Git checkout containing the v2.1.7 commit, run
+
+    python3 tools/floatfree/scan.py --self-test
+    python3 tools/floatfree/scan.py
+    python3 tools/floatfree/wire.py
+
+Set `CXX` to select the compiler. The scanner checks the preprocessed library and its
+macro bodies. The comparison checks the released non-floating corpus and generated
+sequences in both modes. It compares emitted bytes for accepted inputs and the
+refusal reason and stopping step for invalid inputs.
+
 ## Installing with Homebrew
 
 serialize is in `homebrew/core`, so no tap is needed:
