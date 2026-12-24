@@ -17,6 +17,10 @@ ROOT = Path(__file__).resolve().parents[2]
 BASE = "2f0c12554f8377df5425c7111e8c985e239dcd08"  # mas-bandwidth/serialize v2.1.7
 CXX = shlex.split(os.environ.get("CXX", "c++"))
 FLAGS = ["-std=c++11", "-O2", "-ffp-contract=off", "-DSERIALIZE_RELEASE", "-DNDEBUG"]
+# Format 2.1 changed int_relative's bytes on purpose, so v2.1.7 is no reference for it: its
+# records are left out here, and the corpus, the control readers and the header's own tests
+# pin the new bytes. Every other operation must still match the release exactly.
+RELATIVE_OP = re.compile(r"^(?:operation\s+|param\s+step\s*=\s*)int_relative\b", re.M)
 FLOAT_OP = re.compile(r"^(?:operation\s+|param\s+step\s*=\s*)(?:float|double|compressed_float)\b", re.M)
 
 
@@ -39,7 +43,7 @@ def records(text):
 
 
 def nonfloat(text):
-    return [r for r in records(text) if not FLOAT_OP.search(r)]
+    return [r for r in records(text) if not FLOAT_OP.search(r) and not RELATIVE_OP.search(r)]
 
 
 # The pinned runner contains unreachable float call sites. Trap them in the

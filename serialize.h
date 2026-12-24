@@ -35,9 +35,9 @@
 /** @file */
 
 #define SERIALIZE_VERSION_MAJOR 2
-#define SERIALIZE_VERSION_MINOR 2
+#define SERIALIZE_VERSION_MINOR 3
 #define SERIALIZE_VERSION_PATCH 0
-#define SERIALIZE_VERSION "2.2.0"
+#define SERIALIZE_VERSION "2.3.0"
 
 // Define SERIALIZE_NO_FLOAT=1 consistently across translation units to omit
 // floating-point codecs. Zero and the default retain the complete API.
@@ -4036,12 +4036,12 @@ namespace serialize
         bool twoBits = false;
         if ( Stream::IsWriting )
         {
-            twoBits = difference <= 6;
+            twoBits = difference <= 5;
         }
         serialize_bool( stream, twoBits );
         if ( twoBits )
         {
-            serialize_int( stream, difference, 2, 6 );
+            serialize_int( stream, difference, 2, 5 );
             if ( Stream::IsReading )
             {
                 return serialize_int_relative_accept( stream, previous, current, int64_t( previous ) + int64_t( difference ) );
@@ -4052,12 +4052,12 @@ namespace serialize
         bool fourBits = false;
         if ( Stream::IsWriting )
         {
-            fourBits = difference <= 23;
+            fourBits = difference <= 21;
         }
         serialize_bool( stream, fourBits );
         if ( fourBits )
         {
-            serialize_int( stream, difference, 7, 23 );
+            serialize_int( stream, difference, 6, 21 );
             if ( Stream::IsReading )
             {
                 return serialize_int_relative_accept( stream, previous, current, int64_t( previous ) + int64_t( difference ) );
@@ -4068,12 +4068,12 @@ namespace serialize
         bool eightBits = false;
         if ( Stream::IsWriting )
         {
-            eightBits = difference <= 280;
+            eightBits = difference <= 277;
         }
         serialize_bool( stream, eightBits );
         if ( eightBits )
         {
-            serialize_int( stream, difference, 24, 280 );
+            serialize_int( stream, difference, 22, 277 );
             if ( Stream::IsReading )
             {
                 return serialize_int_relative_accept( stream, previous, current, int64_t( previous ) + int64_t( difference ) );
@@ -4084,12 +4084,12 @@ namespace serialize
         bool twelveBits = false;
         if ( Stream::IsWriting )
         {
-            twelveBits = difference <= 4377;
+            twelveBits = difference <= 4373;
         }
         serialize_bool( stream, twelveBits );
         if ( twelveBits )
         {
-            serialize_int( stream, difference, 281, 4377 );
+            serialize_int( stream, difference, 278, 4373 );
             if ( Stream::IsReading )
             {
                 return serialize_int_relative_accept( stream, previous, current, int64_t( previous ) + int64_t( difference ) );
@@ -4100,12 +4100,12 @@ namespace serialize
         bool sixteenBits = false;
         if ( Stream::IsWriting )
         {
-            sixteenBits = difference <= 69914;
+            sixteenBits = difference <= 69909;
         }
         serialize_bool( stream, sixteenBits );
         if ( sixteenBits )
         {
-            serialize_int( stream, difference, 4378, 69914 );
+            serialize_int( stream, difference, 4374, 69909 );
             if ( Stream::IsReading )
             {
                 return serialize_int_relative_accept( stream, previous, current, int64_t( previous ) + int64_t( difference ) );
@@ -4131,7 +4131,7 @@ namespace serialize
             // the domain is refused for that whatever its difference. The bounded tiers need no
             // such check: each one's payload range starts one past the tier above it
             const int64_t reconstructed = int64_t( value );
-            if ( reconstructed >= 0 && reconstructed <= serialize_int_relative_max && reconstructed > int64_t( previous ) && reconstructed - int64_t( previous ) <= 69914 )
+            if ( reconstructed >= 0 && reconstructed <= serialize_int_relative_max && reconstructed > int64_t( previous ) && reconstructed - int64_t( previous ) <= 69909 )
             {
                 return serialize_fail( stream, REFUSAL_NON_CANONICAL );
             }
@@ -6757,7 +6757,7 @@ inline void test_int_relative_validation()
     // result leaves the domain. previous sits at the top of the domain, so each tier's smallest
     // legal difference already runs past it: the read must fail and write nothing, never wrap
     {
-        const int differences[] = { 1, 2, 7, 24, 281, 4378 };        // the one-bit tier, then the five bounded tiers
+        const int differences[] = { 1, 2, 6, 22, 278, 4374 };        // the one-bit tier, then the five bounded tiers
 
         for ( int d = 0; d < (int) ( sizeof(differences) / sizeof(differences[0]) ); d++ )
         {
@@ -6831,8 +6831,8 @@ inline void test_int_relative_non_canonical()
     const Case cases[] =
     {
         { 100, 101, serialize::REFUSAL_NON_CANONICAL },                     // the one-bit tier's difference
-        { 100, 100 + 69914, serialize::REFUSAL_NON_CANONICAL },             // the last bounded tier's top
-        { 100, 100 + 69915, serialize::REFUSAL_NONE },                      // the first difference only absolute carries
+        { 100, 100 + 69909, serialize::REFUSAL_NON_CANONICAL },             // the last bounded tier's top
+        { 100, 100 + 69910, serialize::REFUSAL_NONE },                      // the first difference only absolute carries
         { 100, 100, serialize::REFUSAL_VALUE_OUT_OF_RANGE },                // not increasing: the domain rule first
         { 2147483647 - 5, 2147483648u, serialize::REFUSAL_VALUE_OUT_OF_RANGE }, // outside the domain, though the difference is small
     };
@@ -6873,7 +6873,7 @@ inline void test_int_relative_non_canonical()
     }
 
     // every difference a writer emits round trips, and every one reads back from exactly the bytes written
-    const int32_t differences[] = { 1, 2, 6, 7, 23, 24, 280, 281, 4377, 4378, 69914, 69915, 1000000 };
+    const int32_t differences[] = { 1, 2, 5, 6, 21, 22, 277, 278, 4373, 4374, 69909, 69910, 1000000 };
     for ( int i = 0; i < (int) ( sizeof( differences ) / sizeof( differences[0] ) ); i++ )
     {
         uint8_t buffer[16];
@@ -6888,6 +6888,42 @@ inline void test_int_relative_non_canonical()
         serialize_check( value == current );
         serialize_check( readStream.SerializeEnd() );
     }
+}
+
+inline void test_int_relative_tiers()
+{
+    // STANDARD.md, "int_relative": each bounded tier holds exactly a power of two values, so its payload
+    // wastes no bit. Every difference up to the first absolute one costs exactly its tier's width, on the
+    // write and the measure, and round trips. One value too many in any tier costs that tier a bit
+    // (format 2.0 did, in all five), and one too few moves its neighbour, so either goes red here.
+    struct Tier { int32_t last; int bits; };
+    const Tier tiers[] = { { 1, 1 }, { 5, 4 }, { 21, 7 }, { 277, 12 }, { 4373, 17 }, { 69909, 22 }, { 69910, 38 } };
+    int tier = 0;
+    int wrong = 0;
+    for ( int32_t difference = 1; difference <= 69910; difference++ )
+    {
+        if ( difference > tiers[tier].last )
+            tier++;
+        uint8_t buffer[16];
+        memset( buffer, 0, sizeof( buffer ) );
+        const int32_t previous = 1000;
+        int32_t current = previous + difference;
+        serialize::WriteStream writeStream( buffer, 8 );
+        if ( !serialize::serialize_int_relative_internal( writeStream, previous, current ) )
+            wrong++;
+        writeStream.Flush();
+        serialize::MeasureStream measureStream;
+        if ( !serialize::serialize_int_relative_internal( measureStream, previous, current ) )
+            wrong++;
+        if ( writeStream.GetBitsProcessed() != tiers[tier].bits || measureStream.GetBitsProcessed() < tiers[tier].bits )
+            wrong++;
+        serialize::ReadStream readStream( buffer, writeStream.GetBytesProcessed() );
+        int32_t value = 0;
+        if ( !serialize::serialize_int_relative_internal( readStream, previous, value ) || value != current || !readStream.SerializeEnd() )
+            wrong++;
+    }
+    serialize_check( wrong == 0 );
+    serialize_check( tier == 6 );
 }
 
 inline void test_refusal_reasons()
@@ -10932,7 +10968,7 @@ static const uint8_t golden_wire_bytes[] =
     0x5D, 0xDA, 0xF7, 0xE6, 0xD5, 0x77, 0xDF, 0x56, 0xEF, 0x9F, 0x75, 0x19,
     0x52, 0xBC, 0xDA, 0x0F, 0x49, 0x40, 0xF4, 0x55, 0x55, 0x55, 0x55, 0x55,
     0x55, 0x55, 0xFF, 0xFC, 0xD1, 0x48, 0xE0, 0x59, 0xD1, 0x48, 0xC0, 0x7B,
-    0xF3, 0x6A, 0xE2, 0x59, 0xD1, 0x48, 0x84, 0xB7, 0x06, 0xDE, 0xAD, 0xBE,
+    0xF3, 0x6A, 0xE2, 0x59, 0xD1, 0x48, 0x84, 0xBA, 0x06, 0xDE, 0xAD, 0xBE,
     0xEF, 0xCA, 0xFE, 0x01, 0x06, 0x67, 0x6F, 0x6C, 0x64, 0x65, 0x6E, 0x06,
     0xE7, 0xA2, 0x81, 0xE7, 0x9F, 0xB3, 0xC0, 0x60, 0x00, 0x80, 0xA2, 0x7C,
     0xFC, 0xEC, 0x26, 0xCB, 0xFF, 0xFF, 0x4B, 0x1D, 0x1F, 0xEF, 0xD2, 0x1A,
@@ -13612,6 +13648,7 @@ inline void serialize_test()
         SERIALIZE_RUN_TEST( test_string_read_validation );
         SERIALIZE_RUN_TEST( test_int_relative_validation );
     SERIALIZE_RUN_TEST( test_int_relative_non_canonical );
+    SERIALIZE_RUN_TEST( test_int_relative_tiers );
     SERIALIZE_RUN_TEST( test_refusal_reasons );
     SERIALIZE_RUN_TEST( test_wide_integers_exact );
     SERIALIZE_RUN_TEST( test_read_stream_failure_is_terminal );

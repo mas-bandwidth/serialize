@@ -277,7 +277,8 @@ func relativeAccept(current, prev int64) (int64, error) {
 // absolute form.
 //
 // The Python tool this replaced carried both halves of the same historical bug
-// the prose was corrected for months earlier: the [4378, 69914] tier was
+// the prose was corrected for months earlier: the last bounded tier ([4378, 69914] in
+// format 2.0) was
 // missing entirely, so every stream using it decoded as the absolute form and
 // everything after it shifted; and the final tier was decoded as prev + 32 bits
 // when it transmits `current` ABSOLUTELY, so it was wrong by exactly prev. It
@@ -286,7 +287,7 @@ func relativeAccept(current, prev int64) (int64, error) {
 // that cannot fail is not a checker.
 func relative(r *BitReader, prev int64) (int64, error) {
 	tiers := []struct{ lo, hi int64 }{
-		{2, 6}, {7, 23}, {24, 280}, {281, 4377}, {4378, 69914},
+		{2, 5}, {6, 21}, {22, 277}, {278, 4373}, {4374, 69909},
 	}
 
 	flag, err := r.bits(1)
@@ -638,11 +639,11 @@ func main() {
 	// ---- int_relative tier boundaries -------------------------------------
 	//
 	// These exist because the predecessor tool reported "29 checks, 0 failures"
-	// for months while its ladder was missing the [4378, 69914] tier AND adding
+	// for months while its ladder was missing the last bounded tier AND adding
 	// prev to the absolute form. The golden stream never reaches those tiers,
 	// so no amount of running it could have caught either.
 	//
-	// The streams below were EMITTED BY serialize.c and are decoded here by the
+	// The streams below are EMITTED BY serialize.h and are decoded here by the
 	// document's ladder alone. That direction matters: an encoder written in
 	// this file would share whatever misreading the decoder has, and the two
 	// would agree with each other forever. Every tier is exercised at BOTH
@@ -654,16 +655,16 @@ func main() {
 	}{
 		{1, "01", 101},               // tier 1, exactly 1 -- one bit
 		{2, "02", 102},               // tier 2 low
-		{6, "12", 106},               // tier 2 high
-		{7, "04", 107},               // tier 3 low
-		{23, "84", 123},              // tier 3 high
-		{24, "0800", 124},            // tier 4 low
-		{280, "0810", 380},           // tier 4 high
-		{281, "100000", 381},         // tier 5 low
-		{4377, "100002", 4477},       // tier 5 high
-		{4378, "200000", 4478},       // tier 6 low  -- the tier the old tool lacked
-		{69914, "200040", 70014},     // tier 6 high -- decoded as 131173 before
-		{69915, "c05f440000", 70015}, // absolute    -- decoded as 140130 before
+		{5, "0e", 105},               // tier 2 high
+		{6, "04", 106},               // tier 3 low
+		{21, "7c", 121},              // tier 3 high
+		{22, "0800", 122},            // tier 4 low
+		{277, "f80f", 377},           // tier 4 high
+		{278, "100000", 378},         // tier 5 low
+		{4373, "f0ff01", 4473},       // tier 5 high
+		{4374, "200000", 4474},       // tier 6 low  -- the tier the old tool lacked
+		{69909, "e0ff3f", 70009},     // tier 6 high
+		{69910, "805e440000", 70010}, // absolute
 	} {
 		raw := make([]byte, len(tc.stream)/2)
 		for i := range raw {
@@ -682,7 +683,7 @@ func main() {
 			continue
 		}
 		c.eq(name, got, tc.expected)
-		// These streams were EMITTED BY serialize.c, so its writer owes the
+		// These streams were EMITTED BY serialize.h, so its writer owes the
 		// trailing-bits obligation too — and most of them end mid-byte, so
 		// the check bites.
 		c.eq(name+" trailing bits are zero (writer obligation)", trailingBits(raw, br.i), uint8(0))
@@ -834,9 +835,9 @@ func main() {
 		{"800c000000", 100, "absolute current < previous", "value_out_of_range"},
 		{"0000000020", 100, "absolute top bit set, outside the domain", "value_out_of_range"},
 		{"01", relativeMax, "one-bit tier reconstructing past the top of the domain", "value_out_of_range"},
-		// the absolute tier carrying difference 69914, which the last bounded
-		// tier carries: a second encoding of 70014, never written
-		{"805f440000", 100, "absolute tier carrying a bounded tier's difference", "non_canonical"},
+		// the absolute tier carrying difference 69909, which the last bounded
+		// tier carries: a second encoding of 70009, never written
+		{"405e440000", 100, "absolute tier carrying a bounded tier's difference", "non_canonical"},
 	} {
 		raw := make([]byte, len(tc.stream)/2)
 		for i := range raw {

@@ -444,7 +444,7 @@ func encodeStep(w *BitWriter, s *step) error {
 
 // relativeTiers is STANDARD.md's ladder, in order. The writer takes the first tier
 // the difference fits, and that encoding is the canonical one.
-var relativeTiers = []struct{ lo, hi int64 }{{2, 6}, {7, 23}, {24, 280}, {281, 4377}, {4378, 69914}}
+var relativeTiers = []struct{ lo, hi int64 }{{2, 5}, {6, 21}, {22, 277}, {278, 4373}, {4374, 69909}}
 
 // relativeBits is the width of the encoding encodeRelative emits, which the measure
 // charges exactly: nothing in this operation depends on the bit position it starts at.

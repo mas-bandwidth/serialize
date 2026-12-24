@@ -11,7 +11,7 @@ if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
     set(CMAKE_TARGET_MESSAGES OFF)
 endif()
 
-project(serialize VERSION 2.2.0 LANGUAGES CXX)
+project(serialize VERSION 2.3.0 LANGUAGES CXX)
 
 include(GNUInstallDirs)
 
@@ -259,9 +259,9 @@ if(SERIALIZE_BUILD_TESTS)
 
     set(SERIALIZE_CONTROL_RULE_int-relative-canonical "the absolute tier refuses a difference a bounded tier carries")
     set(SERIALIZE_CONTROL_NEEDLE_int-relative-canonical
-        "            if ( reconstructed >= 0 && reconstructed <= serialize_int_relative_max && reconstructed > int64_t( previous ) && reconstructed - int64_t( previous ) <= 69914 )")
+        "            if ( reconstructed >= 0 && reconstructed <= serialize_int_relative_max && reconstructed > int64_t( previous ) && reconstructed - int64_t( previous ) <= 69909 )")
     set(SERIALIZE_CONTROL_PATCH_int-relative-canonical
-        "            if ( reconstructed >= 0 && reconstructed <= serialize_int_relative_max && reconstructed > int64_t( previous ) && reconstructed - int64_t( previous ) <= 69914 && reconstructed < 0 ) // NEGATIVE CONTROL: this rule is deleted on purpose")
+        "            if ( reconstructed >= 0 && reconstructed <= serialize_int_relative_max && reconstructed > int64_t( previous ) && reconstructed - int64_t( previous ) <= 69909 && reconstructed < 0 ) // NEGATIVE CONTROL: this rule is deleted on purpose")
 
     set(SERIALIZE_CONTROL_RULE_string-embedded-nul "a string read refuses a zero byte among its payload")
     set(SERIALIZE_CONTROL_NEEDLE_string-embedded-nul
