@@ -34,6 +34,9 @@ DECISIONS THAT READ AS BUGS (they are not — do not "fix" them)
   nested object returning false, or a fail with no reason or one outside the list); a refused read
   stream never reports NONE, and a refusal is a value, never an exception. The latch is modelled in
   tla/ReadStreamLatch.tla, and IMPLEMENTING.md U1-U16 are the uniform rules every port keeps.
+- **Format 2.1 (2026-12-24): int_relative's bounded tiers hold exactly 2^2, 2^4, 2^8, 2^12 and 2^16
+  values**, one bit less each than format 2.0. Nothing else on the wire changed. Not to be confused with
+  library release v2.1.0, which carried format 2.0.
 - **Format 2.0 (2026-10-22): the wire carries only integers and bytes, and every value has exactly one
   encoding.** float/double are finite only (NaN/inf refused on read as non_finite_float, asserted on
   write; -0 and subnormals bit exact); `wstring` is GONE (text is UTF-8 `string`; serialize_utf.h is the

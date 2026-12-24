@@ -110,5 +110,5 @@ read path: no field read looks past its own bits, and `end` consumes the final
 byte's unused bits, refusing them non-zero, and refuses any whole byte after
 the object. The checker holds pinned real emissions to the writer obligation —
 `golden_wire_bytes` (the C++ writer) and the `int_relative` tier-boundary
-streams (serialize.c) — and proves on a doctored stream that the field still
+streams (serialize.h) — and proves on a doctored stream that the field still
 decodes while `end` refuses it.

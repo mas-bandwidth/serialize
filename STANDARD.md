@@ -11,12 +11,22 @@ therefore does not state.
 
 ## Format version
 
-**The format version is 2.0.** It names the wire, not a library release. Two
+**The format version is 2.1.** It names the wire, not a library release. Two
 endpoints interoperate when they run releases carrying the same format version,
 and a release states which format version it implements.
 [COMPATIBILITY.md](COMPATIBILITY.md) lists the release of every implementation
 in the family that carries it, pinned to the commit of this document and of the
 corpus that those releases vendor.
+
+**What format 2.1 changed, and what it breaks.** One operation changed,
+`int_relative`. Each of its bounded tiers held one value more than a power of
+two (2 to 6 is five values), so every payload cost a bit more than it needed.
+The tiers now hold exactly 4, 16, 256, 4096 and 65536 values, and a difference
+that a bounded tier carries costs one bit less, except at the fifteen
+differences the narrower tiers pass on to the next one. **A 2.0 endpoint and a
+2.1 endpoint misread each other's `int_relative` fields.** One misread field is
+usually accepted with a wrong value, and what follows it is read from the wrong
+bit. Every other operation keeps its exact bytes. [vectors: bounded-2-accept-high, bounded-4-accept-low, bounded-16-accept-high, absolute-accept-first-difference-past-the-last-tier]
 
 The principle 2.0 adopts *(Glenn Fiedler, 2026-10-22)*: **the wire carries only
 integers and bytes, and every value has exactly one encoding.** A reader
@@ -52,8 +62,9 @@ operation:
 * **Wide integers are exact.** The document now states it, and the corpus pins
   the edges where an implementation backed by a double loses bits. [controls: int64-through-double]
 
-**What 2.1 changed, and what it breaks.** The 2.1 revision of this document
-and its corpus leaves the wire at format 2.0: no byte a conforming 2.0 writer
+**What the document revision numbered 2.1 changed.** Format 2.1 above is not this.
+Library release v2.1.0 came with a revision of this document and its corpus that
+left the wire at format 2.0: no byte a conforming 2.0 writer
 emits reads differently. It adds one refusal reason, `rejected`, for a refusal
 the caller decides rather than the wire, so every implementation's reasons
 agree where they used to disagree, and a refused stream never reports none. A
@@ -61,7 +72,7 @@ agree where they used to disagree, and a refused stream never reports none. A
 refusal is the only thing that changes, and the corpus gains the `reject` step
 that pins it. [vectors: sequence-reject-at-the-top-level, object-callback-rejects] [controls: object-latch-rejected, reject-reason]
 
-2.1 also states, in [IMPLEMENTING.md](IMPLEMENTING.md), the uniform behaviour
+That revision also states, in [IMPLEMENTING.md](IMPLEMENTING.md), the uniform behaviour
 rules U1 to U16: write buffers, write and measure misuse, a reader that never
 traps, caller declarations validated before any bits move, `end` on a writer,
 re-initialization, the refusal names, and the extras an implementation may
@@ -69,7 +80,7 @@ carry. No stream can observe them, so they are not rules of this document and no
 vector cites them; every implementation keeps them and proves them with its own
 unit tests.
 
-2.1 also pins two things 2.0 already required and no vector discriminated: a
+That revision also pins two things 2.0 already required and no vector discriminated: a
 finite `double` whose 32-bit halves are shaped like `float32` signalling NaNs,
 and its neighbours beside a `float`, keep their exact bits; and a
 `compressed_float` decode lies in `[min, min + delta]`, which can exceed `max`.
@@ -339,32 +350,34 @@ each answering "does it fit in this tier?":
 | tier | flag sequence | payload | difference range |
 |---|---|---|---|
 | `one-bit` | `1` | none | exactly 1 |
-| `bounded-3` | `0 1` | `serialize_int( d, 2, 6 )`, 3 bits | 2 to 6 |
-| `bounded-5` | `0 0 1` | `serialize_int( d, 7, 23 )`, 5 bits | 7 to 23 |
-| `bounded-9` | `0 0 0 1` | `serialize_int( d, 24, 280 )`, 9 bits | 24 to 280 |
-| `bounded-13` | `0 0 0 0 1` | `serialize_int( d, 281, 4377 )`, 13 bits | 281 to 4377 |
-| `bounded-17` | `0 0 0 0 0 1` | `serialize_int( d, 4378, 69914 )`, 17 bits | 4378 to 69914 |
-| `absolute` | `0 0 0 0 0 0` | `current` as 32 raw bits | above 69914 |
+| `bounded-2` | `0 1` | `serialize_int( d, 2, 5 )`, 2 bits | 2 to 5 |
+| `bounded-4` | `0 0 1` | `serialize_int( d, 6, 21 )`, 4 bits | 6 to 21 |
+| `bounded-8` | `0 0 0 1` | `serialize_int( d, 22, 277 )`, 8 bits | 22 to 277 |
+| `bounded-12` | `0 0 0 0 1` | `serialize_int( d, 278, 4373 )`, 12 bits | 278 to 4373 |
+| `bounded-16` | `0 0 0 0 0 1` | `serialize_int( d, 4374, 69909 )`, 16 bits | 4374 to 69909 |
+| `absolute` | `0 0 0 0 0 0` | `current` as 32 raw bits | above 69909 |
 
 **The writer takes the first tier the difference fits**, and that is the only
 encoding of the value. The final tier transmits `current` itself rather than
 the difference, as an unsigned 32-bit group. A difference of 1, the common case
 for sequence numbers, costs a single bit. A writer must use the first tier that
-fits. [vectors: one-bit-accept, bounded-3-accept-low, bounded-3-accept-high, bounded-5-accept-low, bounded-5-accept-high, bounded-9-accept-low, bounded-9-accept-high, bounded-13-accept-low, bounded-13-accept-high, bounded-17-accept-low, bounded-17-accept-high, absolute-accept-first-difference-past-the-last-tier, absolute-accept-domain-maximum, absolute-accept-domain-maximum-from-the-last-tier-boundary]
+fits. [vectors: one-bit-accept, bounded-2-accept-low, bounded-2-accept-high, bounded-4-accept-low, bounded-4-accept-high, bounded-8-accept-low, bounded-8-accept-high, bounded-12-accept-low, bounded-12-accept-high, bounded-16-accept-low, bounded-16-accept-high, absolute-accept-first-difference-past-the-last-tier, absolute-accept-domain-maximum, absolute-accept-domain-maximum-from-the-last-tier-boundary]
 
 **The domain is `0` to `2^31 - 1` inclusive**, for `previous` and `current`
 alike, and there is no wrapping: a caller with a wrapping counter unwraps it
 before serializing. `previous` is the caller's own state and never arrives off
 the wire. A reader must reconstruct `current` in a width that cannot wrap, and
 must refuse the read as `value_out_of_range` unless `current` lies in the domain
-and is strictly greater than `previous`, in every tier. [vectors: one-bit-refuse-past-domain, one-bit-accept-at-domain-top, bounded-3-refuse-past-domain, bounded-3-accept-at-domain-top, bounded-5-refuse-past-domain, bounded-5-accept-at-domain-top, bounded-9-refuse-past-domain, bounded-9-accept-at-domain-top, bounded-13-refuse-past-domain, bounded-13-accept-at-domain-top, bounded-17-refuse-past-domain, bounded-17-accept-at-domain-top, absolute-refuse-not-increasing, absolute-refuse-current-equal-to-previous, absolute-refuse-current-below-previous, absolute-refuse-top-bit-set, absolute-refuse-all-bits-set]
+and is strictly greater than `previous`, in every tier. [vectors: one-bit-refuse-past-domain, one-bit-accept-at-domain-top, bounded-2-refuse-past-domain, bounded-2-accept-at-domain-top, bounded-4-refuse-past-domain, bounded-4-accept-at-domain-top, bounded-8-refuse-past-domain, bounded-8-accept-at-domain-top, bounded-12-refuse-past-domain, bounded-12-accept-at-domain-top, bounded-16-refuse-past-domain, bounded-16-accept-at-domain-top, absolute-refuse-not-increasing, absolute-refuse-current-equal-to-previous, absolute-refuse-current-below-previous, absolute-refuse-top-bit-set, absolute-refuse-all-bits-set]
 
-Each bounded tier's payload is a ranged integer, and a reader must refuse a
-payload offset past its span as `value_out_of_range`. [vectors: bounded-3-refuse-payload-one-past-the-span, bounded-3-refuse-payload-all-three-bits, bounded-5-refuse-payload-one-past-the-span, bounded-5-refuse-payload-all-five-bits, bounded-9-refuse-payload-one-past-the-span, bounded-9-refuse-payload-all-nine-bits, bounded-13-refuse-payload-one-past-the-span, bounded-13-refuse-payload-all-thirteen-bits, bounded-17-refuse-payload-one-past-the-span, bounded-17-refuse-payload-all-seventeen-bits]
+**Each bounded tier holds exactly a power of two values**, so its payload is as
+wide as it needs to be and every pattern of it is a difference in the tier's
+range. No payload is refused for its own value; only the reconstruction is
+judged. [vectors: bounded-2-accept-high, bounded-4-accept-high, bounded-8-accept-high, bounded-12-accept-high, bounded-16-accept-high]
 
 **The absolute tier is canonical too.** A reader must refuse the absolute tier
 carrying a reconstructed `current` that is in the domain, above `previous`, and
-no more than 69914 above it, as `non_canonical`: that value has a bounded
+no more than 69909 above it, as `non_canonical`: that value has a bounded
 encoding, and the absolute one is a second encoding of it. The domain and
 ordering rule comes first, so a `current` outside the domain is
 `value_out_of_range` whatever its difference. The bounded tiers need no such
@@ -646,7 +659,7 @@ The whole message is 106 bytes:
     0x5D 0xDA 0xF7 0xE6 0xD5 0x77 0xDF 0x56 0xEF 0x9F 0x75 0x19
     0x52 0xBC 0xDA 0x0F 0x49 0x40 0xF4 0x55 0x55 0x55 0x55 0x55
     0x55 0x55 0xFF 0xFC 0xD1 0x48 0xE0 0x59 0xD1 0x48 0xC0 0x7B
-    0xF3 0x6A 0xE2 0x59 0xD1 0x48 0x84 0xB7 0x06 0xDE 0xAD 0xBE
+    0xF3 0x6A 0xE2 0x59 0xD1 0x48 0x84 0xBA 0x06 0xDE 0xAD 0xBE
     0xEF 0xCA 0xFE 0x01 0x06 0x67 0x6F 0x6C 0x64 0x65 0x6E 0x06
     0xE7 0xA2 0x81 0xE7 0x9F 0xB3 0xC0 0x60 0x00 0x80 0xA2 0x7C
     0xFC 0xEC 0x26 0xCB 0xFF 0xFF 0x4B 0x1D 0x1F 0xEF 0xD2 0x1A
@@ -655,7 +668,7 @@ The whole message is 106 bytes:
 
 The last field ends at bit 843, so the final byte carries three bits of message
 and five bits of zero padding, and a reader's end consumes them: 848 bits. A
-conforming measure reports at least 847 bits, four more than the stream
+conforming measure reports at least 846 bits, three more than the stream
 occupies from an aligned start, because the aligns, the byte block and the
 strings each cost more from some other starting position.
 
@@ -689,7 +702,7 @@ reader does with bytes it cannot trust.
 **Reading past the end must be refused**, as `past_end`. An operation that
 would consume more bits than remain in the stream fails; it does not produce a
 partial value, zero-fill the missing bits, or wrap. A stream's length is a count
-of bytes, so the test is `bit_index + n > 8 * bytes`. [vectors: bits-refuse-past-end-empty-stream, bits-refuse-past-end-16-of-8, bits-accept-16-of-16, bits-refuse-past-end-33-of-32, bits-refuse-past-end-64-of-56, bool-refuse-past-end-empty-stream, uint128-refuse-past-end-15-bytes, uint128-refuse-past-end-empty-stream, int-refuse-past-end, int-accept-ten-bits-of-ten, int-refuse-past-end-empty-stream, int64-refuse-past-end-41-of-32, int64-accept-41-bits-of-41, int64-refuse-past-end-empty-stream, int128-refuse-past-end, int128-refuse-past-end-empty-stream, fixed-refuse-past-end, fixed-refuse-past-end-empty-stream, ladder-refuse-past-end-empty-stream, bounded-9-refuse-past-end-payload-truncated, bounded-13-refuse-past-end-payload-truncated, bounded-17-refuse-past-end-payload-truncated, absolute-refuse-past-end-payload-truncated, float-refuse-past-end-24-of-32, float-refuse-past-end-empty-stream, double-refuse-past-end-56-of-64, double-refuse-past-end-empty-stream, compressed-float-refuse-past-end-8-of-10, compressed-float-refuse-past-end-empty-stream, bytes-refuse-past-end, bytes-refuse-past-end-after-the-align, string-refuse-past-end-payload-truncated, string-refuse-past-end-empty-stream, object-refusal-past-the-end-propagates]
+of bytes, so the test is `bit_index + n > 8 * bytes`. [vectors: bits-refuse-past-end-empty-stream, bits-refuse-past-end-16-of-8, bits-accept-16-of-16, bits-refuse-past-end-33-of-32, bits-refuse-past-end-64-of-56, bool-refuse-past-end-empty-stream, uint128-refuse-past-end-15-bytes, uint128-refuse-past-end-empty-stream, int-refuse-past-end, int-accept-ten-bits-of-ten, int-refuse-past-end-empty-stream, int64-refuse-past-end-41-of-32, int64-accept-41-bits-of-41, int64-refuse-past-end-empty-stream, int128-refuse-past-end, int128-refuse-past-end-empty-stream, fixed-refuse-past-end, fixed-refuse-past-end-empty-stream, ladder-refuse-past-end-empty-stream, bounded-8-refuse-past-end-payload-truncated, bounded-12-refuse-past-end-payload-truncated, bounded-16-refuse-past-end-payload-truncated, absolute-refuse-past-end-payload-truncated, float-refuse-past-end-24-of-32, float-refuse-past-end-empty-stream, double-refuse-past-end-56-of-64, double-refuse-past-end-empty-stream, compressed-float-refuse-past-end-8-of-10, compressed-float-refuse-past-end-empty-stream, bytes-refuse-past-end, bytes-refuse-past-end-after-the-align, string-refuse-past-end-payload-truncated, string-refuse-past-end-empty-stream, object-refusal-past-the-end-propagates]
 
 **Refusal is the only answer to a stream this document refuses.** A trap, a
 crash or an abort on malformed input is non-conforming, so a runtime whose

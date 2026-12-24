@@ -11,16 +11,6 @@ int-range-0-2-refuse-offset-three
 int-negative-min-refuse-offset-one-past-the-span
 int-negative-min-refuse-offset-all-ones
 int-span-31-bits-refuse-offset-one-past-the-span
-bounded-3-refuse-payload-one-past-the-span
-bounded-3-refuse-payload-all-three-bits
-bounded-5-refuse-payload-one-past-the-span
-bounded-5-refuse-payload-all-five-bits
-bounded-9-refuse-payload-one-past-the-span
-bounded-9-refuse-payload-all-nine-bits
-bounded-13-refuse-payload-one-past-the-span
-bounded-13-refuse-payload-all-thirteen-bits
-bounded-17-refuse-payload-one-past-the-span
-bounded-17-refuse-payload-all-seventeen-bits
 sequence-refusal-is-terminal-after-a-range-refusal
 string-refuse-length-one-past-the-buffer
 string-refuse-length-all-four-bits

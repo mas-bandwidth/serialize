@@ -17,6 +17,10 @@ ROOT = Path(__file__).resolve().parents[2]
 BASE = "2f0c12554f8377df5425c7111e8c985e239dcd08"  # mas-bandwidth/serialize v2.1.7
 CXX = shlex.split(os.environ.get("CXX", "c++"))
 FLAGS = ["-std=c++11", "-O2", "-ffp-contract=off", "-DSERIALIZE_RELEASE", "-DNDEBUG"]
+# Format 2.1 changed int_relative's bytes on purpose, so v2.1.7 is no reference for it: its
+# records are counted and left out in main(), and the corpus, the control readers and the header's own tests
+# pin the new bytes. Every other operation must still match the release exactly.
+RELATIVE_OP = re.compile(r"^(?:operation\s+|param\s+step\s*=\s*)int_relative\b", re.M)
 FLOAT_OP = re.compile(r"^(?:operation\s+|param\s+step\s*=\s*)(?:float|double|compressed_float)\b", re.M)
 
 
@@ -146,9 +150,17 @@ def main():
         corpus = [r for p in paths if p.endswith(".txt") for r in nonfloat(released(p).decode())]
         if len(corpus) != 323 or sum("expect refused " in r for r in corpus) != 125:
             raise SystemExit("v2.1.7 nonfloat corpus coverage changed")
+        retired = [r for r in corpus if RELATIVE_OP.search(r)]
+        if len(retired) != 49:
+            raise SystemExit(f"{len(retired)} v2.1.7 int_relative records left out, expected 49")
+        corpus = [r for r in corpus if not RELATIVE_OP.search(r)]
+        sequences = [r for r in sequences if not RELATIVE_OP.search(r)]
+        if not sequences:
+            raise SystemExit("empty differential sample")
         pinned = set(corpus)
         additions = [r for p in sorted((ROOT / "conformance").glob("*.txt"))
-                     for r in nonfloat(p.read_text(encoding="utf-8")) if r not in pinned]
+                     for r in nonfloat(p.read_text(encoding="utf-8"))
+                     if r not in pinned and not RELATIVE_OP.search(r)]
         vectors = corpus + additions + sequences
         names = [re.search(r"^name\s+(\S+)\s*$", r, re.M).group(1) for r in vectors]
         (work / "vectors.txt").write_text("\n\n".join(vectors) + "\n", encoding="utf-8")

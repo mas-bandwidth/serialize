@@ -9,15 +9,15 @@
 # document's own table:
 #
 #     one-bit      1              —                                exactly 1
-#     bounded-3    0 1            serialize_int( d, 2, 6 )         2 – 6
-#     bounded-5    0 0 1          serialize_int( d, 7, 23 )        7 – 23
-#     bounded-9    0 0 0 1        serialize_int( d, 24, 280 )      24 – 280
-#     bounded-13   0 0 0 0 1      serialize_int( d, 281, 4377 )    281 – 4377
-#     bounded-17   0 0 0 0 0 1    serialize_int( d, 4378, 69914 )  4378 – 69914
+#     bounded-2    0 1            serialize_int( d, 2, 5 )         2 – 5
+#     bounded-4    0 0 1          serialize_int( d, 6, 21 )        6 – 21
+#     bounded-8    0 0 0 1        serialize_int( d, 22, 277 )      22 – 277
+#     bounded-12   0 0 0 0 1      serialize_int( d, 278, 4373 )    278 – 4373
+#     bounded-16   0 0 0 0 0 1    serialize_int( d, 4374, 69909 )  4374 – 69909
 #     absolute     0 0 0 0 0 0    current as 32 raw bits           anything
 #
-# Three refusal rules reach this operation, and this file carries all three in
-# every tier they can occur in.
+# Three refusal rules reach this operation (1, 3 and 4 below), and this file
+# carries each in every tier it can occur in.
 #
 # 1. The DOMAIN and the ordering. "Every tier's reconstruction must be
 #    checked": the reader reconstructs current in a width that cannot wrap and
@@ -27,18 +27,16 @@
 #    twin one step inside the domain, SHARING ITS BYTES, so a reader that
 #    refuses on the bytes rather than on the reconstructed value fails the twin.
 #
-# 2. The BOUNDED PAYLOAD's own range. Each bounded tier's payload is a ranged
-#    integer whose span is not one less than a power of two, so an offset past
-#    the span is expressible in the tier's width and "readers must check that
-#    the decoded value lies within [min,max] and fail otherwise" applies inside
-#    the ladder exactly as it does anywhere else. Every bounded tier carries
-#    that refusal below, at one past the span and at the width's maximum, each
-#    beside the accepted vector that pins the span's top.
+# 2. The BOUNDED PAYLOAD has no refusal of its own. Each bounded tier holds
+#    exactly a power of two values, so its payload is as wide as it needs to be
+#    and every pattern of it is an offset in the range. The accept-high vector
+#    of each tier is the payload with every bit set. (Format 2.0's tiers held one
+#    value more, cost a bit more, and refused the patterns past the span.)
 #
 # 3. Reading PAST THE END, in the flags and in each tier's payload.
 #
 # 4. The CANONICAL tier. A writer emits the first tier a difference fits, so
-#    the absolute tier carries only differences above 69914, and one that
+#    the absolute tier carries only differences above 69909, and one that
 #    would have fit a bounded tier is a second encoding of the same value,
 #    refused as non_canonical. The domain and ordering rule comes first: a
 #    current outside the domain, or not above previous, is value_out_of_range
@@ -82,252 +80,189 @@ consumed 1
 writer canonical
 
 # ---------------------------------------------------------------------------
-# the bounded-3 tier: payload serialize_int( d, 2, 6 ), span 4 in 3 bits, so
-# offsets 5 through 7 are expressible and must be refused
+# the bounded-2 tier: payload serialize_int( d, 2, 5 ), 4 values in 2 bits
 
 operation int_relative
-name bounded-3-accept-low
+name bounded-2-accept-low
 param previous = 100
 bytes 02
 expect value = 102
-consumed 5
+consumed 4
 writer canonical
 
 operation int_relative
-name bounded-3-accept-high
+name bounded-2-accept-high
 param previous = 100
-bytes 12
-expect value = 106
-consumed 5
+bytes 0E
+expect value = 105
+consumed 4
 writer canonical
 
 operation int_relative
-name bounded-3-refuse-payload-one-past-the-span
-param previous = 100
-bytes 16
-expect refused value_out_of_range
-
-operation int_relative
-name bounded-3-refuse-payload-all-three-bits
-param previous = 100
-bytes 1E
-expect refused value_out_of_range
-
-operation int_relative
-name bounded-3-refuse-past-domain
+name bounded-2-refuse-past-domain
 param previous = 2147483647
 bytes 02
 expect refused value_out_of_range
 
 operation int_relative
-name bounded-3-accept-at-domain-top
+name bounded-2-accept-at-domain-top
 param previous = 2147483645
 bytes 02
 expect value = 2147483647
-consumed 5
+consumed 4
 writer canonical
 
 # ---------------------------------------------------------------------------
-# the bounded-5 tier: payload serialize_int( d, 7, 23 ), span 16 in 5 bits, so
-# offsets 17 through 31 are expressible and must be refused
+# the bounded-4 tier: payload serialize_int( d, 6, 21 ), 16 values in 4 bits
 
 operation int_relative
-name bounded-5-accept-low
+name bounded-4-accept-low
 param previous = 100
 bytes 04
-expect value = 107
-consumed 8
+expect value = 106
+consumed 7
 writer canonical
 
 operation int_relative
-name bounded-5-accept-high
+name bounded-4-accept-high
 param previous = 100
-bytes 84
-expect value = 123
-consumed 8
+bytes 7C
+expect value = 121
+consumed 7
 writer canonical
 
 operation int_relative
-name bounded-5-refuse-payload-one-past-the-span
-param previous = 100
-bytes 8C
-expect refused value_out_of_range
-
-operation int_relative
-name bounded-5-refuse-payload-all-five-bits
-param previous = 100
-bytes FC
-expect refused value_out_of_range
-
-operation int_relative
-name bounded-5-refuse-past-domain
+name bounded-4-refuse-past-domain
 param previous = 2147483647
 bytes 04
 expect refused value_out_of_range
 
 operation int_relative
-name bounded-5-accept-at-domain-top
-param previous = 2147483640
+name bounded-4-accept-at-domain-top
+param previous = 2147483641
 bytes 04
 expect value = 2147483647
-consumed 8
+consumed 7
 writer canonical
 
 # ---------------------------------------------------------------------------
-# the bounded-9 tier: payload serialize_int( d, 24, 280 ), span 256 in 9 bits,
-# so offsets 257 through 511 are expressible and must be refused
+# the bounded-8 tier: payload serialize_int( d, 22, 277 ), 256 values in 8 bits
 
 operation int_relative
-name bounded-9-accept-low
+name bounded-8-accept-low
 param previous = 100
 bytes 08 00
-expect value = 124
-consumed 13
+expect value = 122
+consumed 12
 writer canonical
 
 operation int_relative
-name bounded-9-accept-high
+name bounded-8-accept-high
 param previous = 100
-bytes 08 10
-expect value = 380
-consumed 13
+bytes F8 0F
+expect value = 377
+consumed 12
 writer canonical
 
 operation int_relative
-name bounded-9-refuse-payload-one-past-the-span
-param previous = 100
-bytes 18 10
-expect refused value_out_of_range
-
-operation int_relative
-name bounded-9-refuse-payload-all-nine-bits
-param previous = 100
-bytes F8 1F
-expect refused value_out_of_range
-
-operation int_relative
-name bounded-9-refuse-past-domain
+name bounded-8-refuse-past-domain
 param previous = 2147483647
 bytes 08 00
 expect refused value_out_of_range
 
 operation int_relative
-name bounded-9-accept-at-domain-top
-param previous = 2147483623
+name bounded-8-accept-at-domain-top
+param previous = 2147483625
 bytes 08 00
 expect value = 2147483647
-consumed 13
+consumed 12
 writer canonical
 
 operation int_relative
-name bounded-9-refuse-past-end-payload-truncated
+name bounded-8-refuse-past-end-payload-truncated
 param previous = 100
 bytes 08
 expect refused past_end
 
 # ---------------------------------------------------------------------------
-# the bounded-13 tier: payload serialize_int( d, 281, 4377 ), span 4096 in 13
-# bits, so offsets 4097 through 8191 are expressible and must be refused
+# the bounded-12 tier: payload serialize_int( d, 278, 4373 ), 4096 values in 12
+# bits
 
 operation int_relative
-name bounded-13-accept-low
+name bounded-12-accept-low
 param previous = 100
 bytes 10 00 00
-expect value = 381
-consumed 18
+expect value = 378
+consumed 17
 writer canonical
 
 operation int_relative
-name bounded-13-accept-high
+name bounded-12-accept-high
 param previous = 100
-bytes 10 00 02
-expect value = 4477
-consumed 18
+bytes F0 FF 01
+expect value = 4473
+consumed 17
 writer canonical
 
 operation int_relative
-name bounded-13-refuse-payload-one-past-the-span
-param previous = 100
-bytes 30 00 02
-expect refused value_out_of_range
-
-operation int_relative
-name bounded-13-refuse-payload-all-thirteen-bits
-param previous = 100
-bytes F0 FF 03
-expect refused value_out_of_range
-
-operation int_relative
-name bounded-13-refuse-past-domain
+name bounded-12-refuse-past-domain
 param previous = 2147483647
 bytes 10 00 00
 expect refused value_out_of_range
 
 operation int_relative
-name bounded-13-accept-at-domain-top
-param previous = 2147483366
+name bounded-12-accept-at-domain-top
+param previous = 2147483369
 bytes 10 00 00
 expect value = 2147483647
-consumed 18
+consumed 17
 writer canonical
 
 operation int_relative
-name bounded-13-refuse-past-end-payload-truncated
+name bounded-12-refuse-past-end-payload-truncated
 param previous = 100
 bytes 10 00
 expect refused past_end
 
 # ---------------------------------------------------------------------------
-# the bounded-17 tier: payload serialize_int( d, 4378, 69914 ), span 65536 in
-# 17 bits, so offsets 65537 through 131071 are expressible and must be refused.
+# the bounded-16 tier: payload serialize_int( d, 4374, 69909 ), 65536 values in
+# 16 bits.
 # This is the tier a decoder is most likely to be missing outright, in which
 # case its flag is read as the start of the absolute form and everything after
 # it shifts.
 
 operation int_relative
-name bounded-17-accept-low
+name bounded-16-accept-low
 param previous = 100
 bytes 20 00 00
-expect value = 4478
-consumed 23
+expect value = 4474
+consumed 22
 writer canonical
 
 operation int_relative
-name bounded-17-accept-high
+name bounded-16-accept-high
 param previous = 100
-bytes 20 00 40
-expect value = 70014
-consumed 23
+bytes E0 FF 3F
+expect value = 70009
+consumed 22
 writer canonical
 
 operation int_relative
-name bounded-17-refuse-payload-one-past-the-span
-param previous = 100
-bytes 60 00 40
-expect refused value_out_of_range
-
-operation int_relative
-name bounded-17-refuse-payload-all-seventeen-bits
-param previous = 100
-bytes E0 FF 7F
-expect refused value_out_of_range
-
-operation int_relative
-name bounded-17-refuse-past-domain
+name bounded-16-refuse-past-domain
 param previous = 2147483647
 bytes 20 00 00
 expect refused value_out_of_range
 
 operation int_relative
-name bounded-17-accept-at-domain-top
-param previous = 2147479269
+name bounded-16-accept-at-domain-top
+param previous = 2147479273
 bytes 20 00 00
 expect value = 2147483647
-consumed 23
+consumed 22
 writer canonical
 
 operation int_relative
-name bounded-17-refuse-past-end-payload-truncated
+name bounded-16-refuse-past-end-payload-truncated
 param previous = 100
 bytes 20 00
 expect refused past_end
@@ -339,7 +274,7 @@ expect refused past_end
 # sequence type first has already left the domain, and the two readings
 # disagree about the same byte sequence.
 #
-# A writer reaches this tier only when the difference exceeds 69914, and a
+# A writer reaches this tier only when the difference exceeds 69909, and a
 # reader refuses the tier carrying anything smaller as non_canonical.
 
 operation int_relative
@@ -353,8 +288,8 @@ writer canonical
 operation int_relative
 name absolute-accept-first-difference-past-the-last-tier
 param previous = 100
-bytes C0 5F 44 00 00
-expect value = 70015
+bytes 80 5E 44 00 00
+expect value = 70010
 consumed 38
 writer canonical
 
@@ -366,7 +301,7 @@ expect refused value_out_of_range
 
 # The same bytes three ways. Against a previous one below the domain maximum
 # the difference is 1, which the one-bit tier carries: non_canonical. Against a
-# previous 69915 below it the absolute tier is the only tier that fits, and the
+# previous 69910 below it the absolute tier is the only tier that fits, and the
 # read is accepted. Against the maximum itself the value is not increasing.
 
 operation int_relative
@@ -377,20 +312,20 @@ expect refused non_canonical
 
 operation int_relative
 name absolute-accept-domain-maximum-from-the-last-tier-boundary
-param previous = 2147413732
+param previous = 2147413737
 bytes C0 FF FF FF 1F
 expect value = 2147483647
 consumed 38
 writer canonical
 
-# The last difference the bounded-17 tier carries, sent absolute: non_canonical.
+# The last difference the bounded-16 tier carries, sent absolute: non_canonical.
 # Its accepted twin one difference up is absolute-accept-first-difference-past-
 # the-last-tier.
 
 operation int_relative
 name absolute-refuse-non-canonical-last-bounded-difference
 param previous = 100
-bytes 80 5F 44 00 00
+bytes 40 5E 44 00 00
 expect refused non_canonical
 
 operation int_relative
