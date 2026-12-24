@@ -81,9 +81,9 @@ version_pattern version: 2.2.0
 runtime serialize.java
 language Java
 repository mas-bandwidth/serialize.java
-release v2.2.0
+release v2.2.1
 version_file src/serialize/SerializeUtil.java
-version_pattern public static final String VERSION = "2.2.0";
+version_pattern public static final String VERSION = "2.2.1";
 
 runtime serialize.elixir
 language Elixir

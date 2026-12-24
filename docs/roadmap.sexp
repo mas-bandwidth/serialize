@@ -4009,7 +4009,7 @@
   (:id "format-2-1/int-relative/rs" :type :work-set :children ("format-2-1-int-relative-rs"))
   (:id "format-2-1-int-relative-js" :type :task :title "JS: int_relative's bounded tiers hold exactly 2, 4, 8, 12 and 16 bits" :state :done :evidence ("release mas-bandwidth/serialize.js v2.2.0"))
   (:id "format-2-1/int-relative/js" :type :work-set :children ("format-2-1-int-relative-js"))
-  (:id "format-2-1-int-relative-java" :type :task :title "Java: int_relative's bounded tiers hold exactly 2, 4, 8, 12 and 16 bits" :state :done :evidence ("release mas-bandwidth/serialize.java v2.2.0"))
+  (:id "format-2-1-int-relative-java" :type :task :title "Java: int_relative's bounded tiers hold exactly 2, 4, 8, 12 and 16 bits" :state :done :evidence ("release mas-bandwidth/serialize.java v2.2.1"))
   (:id "format-2-1/int-relative/java" :type :work-set :children ("format-2-1-int-relative-java"))
   (:id "format-2-1-int-relative-cs" :type :task :title "C#: int_relative's bounded tiers hold exactly 2, 4, 8, 12 and 16 bits" :state :done :evidence ("release mas-bandwidth/serialize.cs v2.3.0"))
   (:id "format-2-1/int-relative/cs" :type :work-set :children ("format-2-1-int-relative-cs"))

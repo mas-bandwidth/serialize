@@ -15,7 +15,7 @@ These are the releases that carry format version 2.1:
 | [serialize.rs](https://github.com/mas-bandwidth/serialize.rs) | Rust | `v5.1.0` |
 | [serialize.js](https://github.com/mas-bandwidth/serialize.js) | JavaScript | `v2.2.0` |
 | [serialize.dart](https://github.com/mas-bandwidth/serialize.dart) | Dart | `v2.2.0` |
-| [serialize.java](https://github.com/mas-bandwidth/serialize.java) | Java | `v2.2.0` |
+| [serialize.java](https://github.com/mas-bandwidth/serialize.java) | Java | `v2.2.1` |
 | [serialize.elixir](https://github.com/mas-bandwidth/serialize.elixir) | Elixir | `v2.2.0` |
 | [serialize.lua](https://github.com/mas-bandwidth/serialize.lua) | Lua | `v2.2.0` |
 | [serialize.luau](https://github.com/mas-bandwidth/serialize.luau) | Luau | `v2.2.0` |
