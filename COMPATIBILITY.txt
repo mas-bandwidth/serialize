@@ -116,7 +116,7 @@ version_pattern -
 runtime serialize.nut
 language Squirrel
 repository mas-bandwidth/serialize.nut
-release v2.2.0
+release v2.2.1
 version_file -
 version_pattern -
 
