@@ -3990,7 +3990,7 @@ namespace serialize
 
     /**
         Serialize an integer relative to a previous one (read/write/measure).
-        The encoding is a ladder of one-bit flags, each answering "does the difference fit in this tier?": a difference of 1 costs a single bit, then five bounded tiers of 3, 5, 9, 13 and 17 payload bits, then an absolute tier that transmits current itself as 32 raw bits.
+        The encoding is a ladder of one-bit flags, each answering "does the difference fit in this tier?": a difference of 1 costs a single bit, then five bounded tiers of 2, 4, 8, 12 and 16 payload bits, then an absolute tier that transmits current itself as 32 raw bits.
         The sequence is strictly increasing and no wrap semantics exist: a caller with a wrapping counter unwraps it before serializing. The domain is 0 to 2^31 - 1 inclusive for both previous and current — previous is the caller's own state and never arrives off the wire, so a previous outside the domain is caller error and is asserted in checked builds.
         On read, every tier's reconstruction is checked: current is reconstructed in a width that cannot wrap, then compared against the domain and against previous, and the read is refused unless it lies in the domain and is strictly greater than previous. The absolute tier's 32 raw bits are read unsigned, so a value with the top bit set is outside the domain and is refused there. A refused read writes nothing to current and fails the stream.
         @param stream The stream object. May be a read, write or measure stream.
@@ -6915,7 +6915,7 @@ inline void test_int_relative_tiers()
         serialize::MeasureStream measureStream;
         if ( !serialize::serialize_int_relative_internal( measureStream, previous, current ) )
             wrong++;
-        if ( writeStream.GetBitsProcessed() != tiers[tier].bits || measureStream.GetBitsProcessed() < tiers[tier].bits )
+        if ( writeStream.GetBitsProcessed() != tiers[tier].bits || measureStream.GetBitsProcessed() != tiers[tier].bits )
             wrong++;
         serialize::ReadStream readStream( buffer, writeStream.GetBytesProcessed() );
         int32_t value = 0;

@@ -43,7 +43,7 @@ With GCC or Clang, Python 3 and a Git checkout containing the v2.1.7 commit, run
 
 Set `CXX` to select the compiler. The scanner checks the preprocessed library and its
 macro bodies. The comparison checks the released non-floating corpus and generated
-sequences in both modes. It compares emitted bytes for accepted inputs and the
+sequences in both modes, leaving out `int_relative`, whose bytes format 2.1 changed. It compares emitted bytes for accepted inputs and the
 refusal reason and stopping step for invalid inputs.
 
 ## Installing with Homebrew

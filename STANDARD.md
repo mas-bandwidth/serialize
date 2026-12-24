@@ -24,8 +24,9 @@ two (2 to 6 is five values), so every payload cost a bit more than it needed.
 The tiers now hold exactly 4, 16, 256, 4096 and 65536 values, and a difference
 that a bounded tier carries costs one bit less, except at the fifteen
 differences the narrower tiers pass on to the next one. **A 2.0 endpoint and a
-2.1 endpoint misread each other's `int_relative` fields**, usually without a
-refusal. Every other operation keeps its exact bytes. [vectors: bounded-2-accept-high, bounded-4-accept-low, bounded-16-accept-high, absolute-accept-first-difference-past-the-last-tier]
+2.1 endpoint misread each other's `int_relative` fields.** One misread field is
+usually accepted with a wrong value, and what follows it is read from the wrong
+bit. Every other operation keeps its exact bytes. [vectors: bounded-2-accept-high, bounded-4-accept-low, bounded-16-accept-high, absolute-accept-first-difference-past-the-last-tier]
 
 The principle 2.0 adopts *(Glenn Fiedler, 2026-10-22)*: **the wire carries only
 integers and bytes, and every value has exactly one encoding.** A reader
@@ -71,7 +72,7 @@ agree where they used to disagree, and a refused stream never reports none. A
 refusal is the only thing that changes, and the corpus gains the `reject` step
 that pins it. [vectors: sequence-reject-at-the-top-level, object-callback-rejects] [controls: object-latch-rejected, reject-reason]
 
-2.1 also states, in [IMPLEMENTING.md](IMPLEMENTING.md), the uniform behaviour
+That revision also states, in [IMPLEMENTING.md](IMPLEMENTING.md), the uniform behaviour
 rules U1 to U16: write buffers, write and measure misuse, a reader that never
 traps, caller declarations validated before any bits move, `end` on a writer,
 re-initialization, the refusal names, and the extras an implementation may
@@ -79,7 +80,7 @@ carry. No stream can observe them, so they are not rules of this document and no
 vector cites them; every implementation keeps them and proves them with its own
 unit tests.
 
-2.1 also pins two things 2.0 already required and no vector discriminated: a
+That revision also pins two things 2.0 already required and no vector discriminated: a
 finite `double` whose 32-bit halves are shaped like `float32` signalling NaNs,
 and its neighbours beside a `float`, keep their exact bits; and a
 `compressed_float` decode lies in `[min, min + delta]`, which can exceed `max`.
