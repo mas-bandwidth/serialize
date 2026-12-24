@@ -21,8 +21,8 @@ endpoint and a 2.1 endpoint interoperate only on messages that carry no
 Every release above vendors the standard and the corpus from one commit of this
 repository:
 
-    standard_commit  09b903473ac181da3dd8362ec36a5718db10b4af
-    corpus_commit    09b903473ac181da3dd8362ec36a5718db10b4af
+    standard_commit  0ecb1471b012cd55120243ea31bb47b68393d73c
+    corpus_commit    0ecb1471b012cd55120243ea31bb47b68393d73c
 
 The pin names a commit and never a branch. `main` moves, so a claim proved
 against `main` is a claim about whatever `main` happened to be that morning. The
@@ -34,7 +34,8 @@ behind it.
 `int_relative` only. Its five bounded tiers now hold exactly 4, 16, 256, 4096 and
 65536 values (2 to 5, 6 to 21, 22 to 277, 278 to 4373, 4374 to 69909), so their
 payloads are 2, 4, 8, 12 and 16 bits, each one bit less than in 2.0. The two
-formats misread each other's `int_relative` fields, usually without a refusal, so
+formats misread each other's `int_relative` fields: one misread field is usually
+accepted with a wrong value, and what follows it is read from the wrong bit. So
 both ends of a protocol that uses it upgrade together. Every other operation
 keeps its exact bytes, and a protocol that never calls `serialize_int_relative`
 is unaffected.
