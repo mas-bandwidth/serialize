@@ -189,11 +189,11 @@ The next format version of the wire, up from 2.0. It is separate from the 2.1 re
 
 <!-- nova-work:format-2-1:start -->
 
-| feature | C++ | C | Go | Rust | JS | Java | C# | Dart | Elixir | Lua | Luau | Squirrel | Goose | Lobster | moo |
-|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| int_relative's bounded tiers hold exactly 2, 4, 8, 12 and 16 bits | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Libraries that call int_relative are re-vendored, and only those | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| complete | 100% | 50% | 50% | 50% | 50% | 50% | 50% | 50% | 50% | 50% | 50% | 50% | 50% | 50% | 50% |
+| feature | C++ | C | Go | Rust | JS | Java | C# | Dart | Elixir | Lua | Luau | Squirrel | Goose | Lobster | moo | Python | Ruby |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| int_relative's bounded tiers hold exactly 2, 4, 8, 12 and 16 bits | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Libraries that call int_relative are re-vendored, and only those | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| complete | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% |
 
 [Source data](docs/roadmap.sexp)
 
@@ -205,4 +205,4 @@ When every cell is ✅, the family is uniform, audited, honestly tested and fast
 
 ## About this page
 
-Each row is one piece of work across the C++ reference and its fourteen ports. ✅ is done, with the test or release tag that proves it in the source data, or not applicable to that column, said in the source data. ❌ is not yet, with the reason in the source data.
+Each row is one piece of work across the C++ reference and its ports. Python and Ruby joined the family on 2026-12-24 and have columns only in the tables written since. ✅ is done, with the test or release tag that proves it in the source data, or not applicable to that column, said in the source data. ❌ is not yet, with the reason in the source data.

@@ -199,7 +199,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        port: [c, go, rs, js, java, cs, dart, elixir, lua, luau, nut, goose, lobster, moo]
+        port: [c, go, rs, js, java, cs, dart, elixir, lua, luau, nut, goose, lobster, moo, py, rb]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7
 
@@ -306,6 +306,17 @@ jobs:
         with:
           otp-version: "29.0"
           elixir-version: "1.20.4"
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
+        if: ${{ matrix.port == 'py' }}
+        with:
+          python-version: "3.11"
+
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973   # v1.349.0
+        if: ${{ matrix.port == 'rb' }}
+        with:
+          ruby-version: "3.4"
+          bundler: none
 
       # ------------------------------------------------------------------ the port's own runner, over the generated file
       - name: c
@@ -444,6 +455,22 @@ jobs:
           make dist-moo JOBS=4
           make test MOORUN_FLAGS="-corpus ${{ env.SPLIT }}/conformance -controls ${{ env.CONTROLS }} -extra ${{ env.EXTRA }}"
 
+      - name: py
+        id: run_py
+        if: ${{ matrix.port == 'py' }}
+        working-directory: port
+        env:
+          SERIALIZE_CORPUS_DIR: ${{ env.ROOT }}
+        run: python -I tests/run.py test_conformance.ConformanceTest.test_corpus
+
+      - name: rb
+        id: run_rb
+        if: ${{ matrix.port == 'rb' }}
+        working-directory: port
+        env:
+          SERIALIZE_CORPUS_DIR: ${{ env.ROOT }}
+        run: ruby -w test/run.rb 'ConformanceTest#test_corpus'
+
       - name: Record port interoperability report
         if: always()
         env:
@@ -524,7 +551,7 @@ jobs:
               by_port[rec["port"]] = rec
 
           orig_order = ["cpp", "c", "cs", "go", "rs", "java", "js", "dart", "elixir"]
-          exp_order = ["lua", "luau", "nut", "goose", "lobster", "moo"]
+          exp_order = ["lua", "luau", "nut", "goose", "lobster", "moo", "py", "rb"]
 
           for port in orig_order:
               if port not in by_port:
