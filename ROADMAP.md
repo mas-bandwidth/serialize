@@ -179,6 +179,26 @@ What lets people find the family and install it by name, and what the family's p
 
 <!-- nova-work:reach:end -->
 
+## Wire format 2.1
+
+The next format version of the wire, up from 2.0. It is separate from the 2.1 revision of the standard and corpus above, which left the wire at format 2.0. It changes bytes: a 2.0 endpoint and a 2.1 endpoint do not interoperate through int_relative.
+
+**int_relative's tiers.** Each bounded tier holds one value more than a power of two, so its payload costs a bit more than it needs. The ranges 2-6, 7-23, 24-280, 281-4377 and 4378-69914 become 2-5, 6-21, 22-277, 278-4373 and 4374-69909, with payloads of 2, 4, 8, 12 and 16 bits in place of 3, 5, 9, 13 and 17. Of the differences 1 to 69914, 69898 get one bit shorter, 1 is unchanged and 15 get longer; the mean over 1 to 100 falls from 11.63 to 10.77 bits. The absolute tier's canonical bound moves from 69914 to 69909. Every payload pattern becomes a valid offset, so the payload-past-the-span refusals and their vectors go. Done looks like: STANDARD.md, the corpus, the reference and every port carry it, each released, with COMPATIBILITY.md listing the releases.
+
+**Who re-vendors.** Only libraries that call int_relative. On 2026-12-24 yojimbo does: serialize_sequence_relative is built on it and carries message ids. The schema compiler does not: its docs/SPEC.md puts int_relative out of scope, though it ships runtimes copied from the ports.
+
+<!-- nova-work:format-2-1:start -->
+
+| feature | C++ | C | Go | Rust | JS | Java | C# | Dart | Elixir | Lua | Luau | Squirrel | Goose | Lobster | moo |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| int_relative's bounded tiers hold exactly 2, 4, 8, 12 and 16 bits | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Libraries that call int_relative are re-vendored, and only those | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| complete | 0% | 50% | 50% | 50% | 50% | 50% | 50% | 50% | 50% | 50% | 50% | 50% | 50% | 50% | 50% |
+
+[Source data](docs/roadmap.sexp)
+
+<!-- nova-work:format-2-1:end -->
+
 ## The bar
 
 When every cell is ✅, the family is uniform, audited, honestly tested and fast, and people can find it and install it by name. That is the bar.
