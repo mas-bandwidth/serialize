@@ -9,12 +9,25 @@ These are the releases that carry format version 2.1:
 | runtime | language | release |
 |---|---|---|
 | [serialize](https://github.com/mas-bandwidth/serialize) | C++ | `v2.3.0` |
+| [serialize.c](https://github.com/mas-bandwidth/serialize.c) | C | `v2.2.0` |
+| [serialize.cs](https://github.com/mas-bandwidth/serialize.cs) | C# | `v2.3.0` |
+| [serialize.go](https://github.com/mas-bandwidth/serialize.go) | Go | `v2.2.0` |
+| [serialize.rs](https://github.com/mas-bandwidth/serialize.rs) | Rust | `v5.1.0` |
+| [serialize.js](https://github.com/mas-bandwidth/serialize.js) | JavaScript | `v2.2.0` |
+| [serialize.dart](https://github.com/mas-bandwidth/serialize.dart) | Dart | `v2.2.0` |
+| [serialize.java](https://github.com/mas-bandwidth/serialize.java) | Java | `v2.2.1` |
+| [serialize.elixir](https://github.com/mas-bandwidth/serialize.elixir) | Elixir | `v2.2.0` |
+| [serialize.lua](https://github.com/mas-bandwidth/serialize.lua) | Lua | `v2.2.0` |
+| [serialize.luau](https://github.com/mas-bandwidth/serialize.luau) | Luau | `v2.2.0` |
+| [serialize.moo](https://github.com/mas-bandwidth/serialize.moo) | moo | `v2.2.0` |
+| [serialize.nut](https://github.com/mas-bandwidth/serialize.nut) | Squirrel | `v2.2.0` |
+| [serialize.lobster](https://github.com/mas-bandwidth/serialize.lobster) | Lobster | `v2.2.0` |
+| [serialize.goose](https://github.com/mas-bandwidth/serialize.goose) | Goose | `v2.2.0` |
+| [serialize.py](https://github.com/mas-bandwidth/serialize.py) | Python | `v2.3.0` |
+| [serialize.rb](https://github.com/mas-bandwidth/serialize.rb) | Ruby | `v2.3.0` |
 
-The C++ implementation is the reference, and it carries 2.1 first. Every port
-in the family re-vendors this standard and corpus and joins this table with a
-release of its own; until it does, it carries format version 2.0, below. A 2.0
-endpoint and a 2.1 endpoint interoperate only on messages that carry no
-`int_relative`.
+The C++ implementation is the reference. A 2.0 endpoint and a 2.1 endpoint
+interoperate only on messages that carry no `int_relative`.
 
 ## What the pin is
 
