@@ -1,14 +1,55 @@
 # Family compatibility
 
-**Format version 2.0.** Two endpoints interoperate when they run releases
+**Format version 2.1.** Two endpoints interoperate when they run releases
 carrying the same format version. The format version names the wire, not a
 library release, and it is stated at the head of [STANDARD.md](STANDARD.md).
 
-These are the releases that carry format version 2.0:
+These are the releases that carry format version 2.1:
 
 | runtime | language | release |
 |---|---|---|
-| [serialize](https://github.com/mas-bandwidth/serialize) | C++ | `v2.2.0` |
+| [serialize](https://github.com/mas-bandwidth/serialize) | C++ | `v2.3.0` |
+
+The C++ implementation is the reference, and it carries 2.1 first. Every port
+in the family re-vendors this standard and corpus and joins this table with a
+release of its own; until it does, it carries format version 2.0, below. A 2.0
+endpoint and a 2.1 endpoint interoperate only on messages that carry no
+`int_relative`.
+
+## What the pin is
+
+Every release above vendors the standard and the corpus from one commit of this
+repository:
+
+    standard_commit  09b903473ac181da3dd8362ec36a5718db10b4af
+    corpus_commit    09b903473ac181da3dd8362ec36a5718db10b4af
+
+The pin names a commit and never a branch. `main` moves, so a claim proved
+against `main` is a claim about whatever `main` happened to be that morning. The
+pin moves when the family re-syncs, which is a deliberate act with a release
+behind it.
+
+## What 2.1 changed, and what it breaks
+
+`int_relative` only. Its five bounded tiers now hold exactly 4, 16, 256, 4096 and
+65536 values (2 to 5, 6 to 21, 22 to 277, 278 to 4373, 4374 to 69909), so their
+payloads are 2, 4, 8, 12 and 16 bits, each one bit less than in 2.0. The two
+formats misread each other's `int_relative` fields, usually without a refusal, so
+both ends of a protocol that uses it upgrade together. Every other operation
+keeps its exact bytes, and a protocol that never calls `serialize_int_relative`
+is unaffected.
+
+The library's release is a minor one, v2.3.0. A build that takes `serialize 2`
+picks it up, so a protocol that uses `int_relative` changes its protocol id with it.
+
+## Format version 2.0
+
+Format version 2.0 is the wire of the releases below, all pinned to commit
+`bd3d67e23c8acc2c45eff69633dbe16c029a2cba` of this repository.
+
+| runtime | language | release |
+|---|---|---|
+| serialize | C++ | `v2.2.0` |
 | [serialize.c](https://github.com/mas-bandwidth/serialize.c) | C | `v2.1.2` |
 | [serialize.cs](https://github.com/mas-bandwidth/serialize.cs) | C# | `v2.1.1` |
 | [serialize.go](https://github.com/mas-bandwidth/serialize.go) | Go | `v2.1.1` |
@@ -24,26 +65,8 @@ These are the releases that carry format version 2.0:
 | [serialize.lobster](https://github.com/mas-bandwidth/serialize.lobster) | Lobster | `v2.1.2` |
 | [serialize.goose](https://github.com/mas-bandwidth/serialize.goose) | Goose | `v2.1.2` |
 
-The C++ implementation is the reference, and it carries 2.0 first. Every port
-in the family re-vendors this standard and corpus and joins this table with a
-release of its own; until it does, it carries format version 1.1, below, and a
-1.1 endpoint and a 2.0 endpoint do not interoperate.
-
 serialize `v2.2.0` added `SERIALIZE_NO_FLOAT` (opt-out, default unchanged); wire
 bytes unchanged, so it carries format version 2.0 like `v2.1.7` before it.
-
-## What the pin is
-
-Every release above vendors the standard and the corpus from one commit of this
-repository:
-
-    standard_commit  bd3d67e23c8acc2c45eff69633dbe16c029a2cba
-    corpus_commit    bd3d67e23c8acc2c45eff69633dbe16c029a2cba
-
-The pin names a commit and never a branch. `main` moves, so a claim proved
-against `main` is a claim about whatever `main` happened to be that morning. The
-pin moves when the family re-syncs, which is a deliberate act with a release
-behind it.
 
 ## What 2.0 changed, and what it breaks
 
@@ -98,7 +121,7 @@ and listed so an endpoint on it can find its peers.
 
 ## How this page is proved
 
-[COMPATIBILITY.txt](COMPATIBILITY.txt) holds the format 2.0 rows machine
+[COMPATIBILITY.txt](COMPATIBILITY.txt) holds the format 2.1 rows machine
 readably, and the `family matrix` job checks every one of them: it checks out
 each repository at the row's release, diffs the `STANDARD.md` and `conformance/`
 that release vendors against the pinned commit, and checks that the release's
